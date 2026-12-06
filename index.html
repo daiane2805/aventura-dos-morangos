@@ -1,76 +1,196 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Aventura dos 30 Anos 🍓</title>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#171027">
+<title>Aventura dos Morangos — 30 anos</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#100b20;color:#fff;font-family:system-ui,sans-serif;padding:10px;display:grid;place-items:center;min-height:100vh}.wrap{width:min(100%,980px)}header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}h1{font-size:clamp(18px,3vw,27px);margin:0;color:#f5d0fe}.game{position:relative;border:2px solid #a855f7;border-radius:14px;overflow:hidden;box-shadow:0 0 30px #9333ea66}canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated;touch-action:none}.hud{position:absolute;top:9px;left:9px;right:9px;display:flex;justify-content:space-between;gap:6px;pointer-events:none}.pill{background:#160f2ddd;border:1px solid #c084fc;border-radius:30px;padding:5px 9px;font-weight:800;font-size:clamp(10px,1.7vw,14px)}.overlay{position:absolute;inset:0;background:#100b20df;display:grid;place-items:center;padding:12px;text-align:center}.hidden{display:none!important}.panel{width:min(94%,620px);max-height:96%;overflow:auto;background:linear-gradient(145deg,#321653,#160f2c);border:2px solid #c084fc;border-radius:16px;padding:16px;box-shadow:0 0 28px #9333ea66}.panel h2{color:#f5d0fe;margin:0 0 8px}.panel p{line-height:1.45}.btn{background:#9333ea;color:white;border:0;border-radius:30px;padding:12px 20px;font-weight:900;font-size:16px;margin:5px}.letter{background:#fff7e8;color:#402b38;padding:16px;border-radius:8px;text-align:left;white-space:pre-wrap;font:16px/1.55 Georgia,serif}.controls{display:flex;justify-content:space-between;margin-top:9px;gap:10px}.group{display:flex;gap:8px}.touch{width:58px;height:48px;border:1px solid #c084fc;border-radius:12px;background:#281449;color:#fff;font-size:21px;font-weight:900;touch-action:none}.hint{text-align:center;color:#d8c5ef;font-size:12px;margin:7px}@media(max-width:600px){body{padding:5px}.touch{width:52px;height:44px}}
-</style></head><body><main class="wrap">
-<header><div><h1>🍓 Aventura dos 30 Anos</h1><small>Uma missão especial, feita com amor 💜</small></div><small>Jedi da Luz Violeta ⚔️</small></header>
-<div class="game"><canvas id="game" width="960" height="540"></canvas>
-<div class="hud hidden" id="hud"><span class="pill" id="phase">Fase 1</span><span class="pill" id="fruit">🍓 0/30</span><span class="pill" id="health">❤️❤️❤️</span></div>
-<div class="overlay" id="overlay"><section class="panel"><div style="font-size:48px">⚔️💜🍓</div><h2>Uma aventura para celebrar seus 30 anos!</h2><p>Três fases, 90 morangos e três batalhas. Colete os 30 morangos de cada mundo e derrote o chefe para avançar.</p><p><b>Controles:</b> ← → ou A/D para andar · Espaço/↑ para pular · J ou X para atacar.</p><button class="btn" id="start">COMEÇAR A AVENTURA</button></section></div></div>
-<div class="controls"><div class="group"><button class="touch" data-key="left">◀</button><button class="touch" data-key="right">▶</button></div><div class="group"><button class="touch" data-key="jump">⬆</button><button class="touch" data-key="attack">⚔</button></div></div>
-<p class="hint">No celular, use os botões. Primeiro colete os 30 morangos; depois enfrente o chefe no fim do caminho.</p></main>
+:root{--violet:#b77bdf;--pink:#f29ad4;--ink:#171027;--cream:#fff1e8}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#100b1d;color:var(--cream);font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}
+body{display:flex;align-items:center;justify-content:center}
+#shell{width:min(100vw,960px);height:min(100dvh,720px);display:flex;flex-direction:column;background:#211638;border:3px solid #8f5db4;box-shadow:0 0 35px #9c5fca66;position:relative}
+#top{height:48px;display:flex;align-items:center;justify-content:space-between;padding:5px 12px;background:#170f27;border-bottom:2px solid #75489a;font-weight:800;letter-spacing:.04em;font-size:13px}
+#top span{color:#ffc7eb}
+#game{display:block;width:100%;flex:1;min-height:0;image-rendering:pixelated;background:#201638}
+#controls{height:104px;display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:#170f27;border-top:2px solid #75489a;gap:10px}
+.pad{display:flex;gap:9px}
+.ctrl{width:62px;height:62px;border:2px solid #b77bdf;border-radius:13px;background:#392452;color:#fff;font-size:25px;font-weight:900;box-shadow:inset 0 -5px #1d1230;touch-action:none;user-select:none}
+.ctrl:active{transform:translateY(2px);background:#71438f}
+#hint{font-size:11px;color:#d8c3e8;text-align:center;line-height:1.3;max-width:220px}
+#overlay{position:absolute;inset:48px 0 104px;display:flex;align-items:center;justify-content:center;padding:16px;background:#10091dcc;z-index:4}
+.panel{width:min(92%,600px);max-height:100%;overflow:auto;text-align:center;padding:22px 18px;background:linear-gradient(160deg,#41245f,#211632);border:4px solid #c58ae8;box-shadow:0 0 0 5px #5a3475,0 12px 40px #0009;border-radius:5px}
+h1{font-size:clamp(24px,5vw,42px);line-height:1.05;margin:0 0 8px;color:#ffd1ef;text-shadow:3px 3px #6e3b87}
+.panel p{line-height:1.5;color:#f6e7ff;font-size:14px}
+.big{font-size:clamp(16px,3.5vw,22px)!important;font-weight:800}
+.start{border:0;border-bottom:6px solid #9b4d9a;border-radius:40px;background:#f29ad4;color:#391b45;padding:14px 25px;font-weight:1000;font-size:17px;margin-top:8px;box-shadow:0 4px 0 #31143f;touch-action:manipulation}
+.start:active{transform:translateY(3px);border-bottom-width:3px}
+.small{font-size:11px!important;color:#d7c3e6!important}
+#sound{background:#392452;color:#ffe4f5;border:1px solid #b77bdf;border-radius:20px;padding:6px 10px;font-size:11px;font-weight:800}
+#letter{white-space:pre-wrap;text-align:left;font-family:Georgia,serif;line-height:1.55;font-size:13px;background:#fff0d8;color:#4c2948;padding:16px;border:5px double #b77bdf;max-height:48vh;overflow:auto}
+@media(max-height:520px){#controls{height:76px}.ctrl{width:48px;height:48px}#overlay{inset:48px 0 76px}.panel{padding:12px}#top{height:40px}}
+</style>
+</head>
+<body>
+<div id="shell">
+  <div id="top"><span>✦ AVENTURA DOS MORANGOS ✦</span><span id="status">FASE 1 · 0/30 🍓</span><button id="sound">♫ SOM: LIGADO</button></div>
+  <canvas id="game" width="480" height="270" aria-label="Jogo de plataforma em pixel art"></canvas>
+  <div id="controls">
+    <div class="pad"><button class="ctrl" data-key="left" aria-label="Andar para esquerda">◀</button><button class="ctrl" data-key="right" aria-label="Andar para direita">▶</button></div>
+    <div id="hint">No celular: use as setas para andar, ↑ para pular e ⚔ para atacar.</div>
+    <div class="pad"><button class="ctrl" data-key="jump" aria-label="Pular">⬆</button><button class="ctrl" data-key="attack" aria-label="Atacar">⚔</button></div>
+  </div>
+  <div id="overlay">
+    <div class="panel" id="panel">
+      <h1>✦ AVENTURA DOS MORANGOS ✦</h1>
+      <p class="big">Uma missão de amor para celebrar 30 anos!</p>
+      <p>Três mundos mágicos, <b>30 morangos em cada fase</b>, três vilões para enfrentar e uma surpresa guardada no final.</p>
+      <p><b>Controles:</b> ← → ou A/D para andar · Espaço/↑ para pular · J/X para usar o sabre roxo.</p>
+      <button class="start" id="start">COMEÇAR A AVENTURA</button>
+      <p class="small">Dica: pegue todos os morangos para liberar o chefe de cada mundo.</p>
+    </div>
+  </div>
+</div>
 <script>
 (()=>{
-const c=document.getElementById('game'),g=c.getContext('2d'),W=960,H=540,$=id=>document.getElementById(id),overlay=$('overlay'),hud=$('hud');
-g.imageSmoothingEnabled=false;
-const worlds=[
-{name:'Prado dos Morangos',boss:'Darth Vader',sky:['#271344','#75417f','#e7a0b9'],ground:'#3b294c',platform:'#9560a0'},
-{name:'Floresta Sombria',boss:'Stormtrooper',sky:['#101b32','#24565a','#8b83a8'],ground:'#233a3c',platform:'#54817a'},
-{name:'Castelo Galáctico',boss:'General Palpatine',sky:['#170d2c','#54205d','#bd568a'],ground:'#302044',platform:'#87508a'}];
-const worldW=2700,plats=[{x:0,y:470,w:worldW,h:70},{x:260,y:390,w:160,h:16},{x:570,y:335,w:170,h:16},{x:900,y:400,w:170,h:16},{x:1220,y:345,w:170,h:16},{x:1540,y:395,w:170,h:16},{x:1860,y:335,w:170,h:16},{x:2180,y:395,w:180,h:16}];
-let stage=0,p,berries=[],enemies=[],cam=0,keys={},mode='menu',toast='',toastN=0,audio=null,musicTimer=null;
-const letter='alguém está ficando velhinha! mais um ano que passamos juntas meu amor, o aniversário é seu mas quem ganha o presente sou eu, porque você é o meu presente, te ter na minha vida e poder te chamar de namorada é o maior e mais valoroso presente que eu poderia ter na vida, espero que você sempre sempre sempre se sinta amada, por mim, por todos ao seu redor, você é uma mulher linda, incrível, forte, batalhadora e admirável. você é uma mulher que me encher de orgulho e eu espero poder te dar tudo o que você sonha e merece, espero que esse “presente” que eu fiz para você te deixe feliz e que você lembre o quanto eu amo você, você é a mulher da minha vida e eu nunca vou cansar de dizer isso, sou grata pela sua existência, sou grata por você ser minha namorada, sou grata por você ser você. feliz aniversário, minha princesa! eu amo você maior que o infinito. 🤍✨';
-function sound(freq=600,dur=.12,type='sine',vol=.05){if(!audio)return;let o=audio.createOscillator(),v=audio.createGain();o.type=type;o.frequency.value=freq;v.gain.setValueAtTime(vol,audio.currentTime);v.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(v);v.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}
-function startAudio(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=audio||new AC();if(audio.state==='suspended')audio.resume();if(musicTimer)return;let notes=[261.63,329.63,392,523.25,392,329.63,293.66,349.23];let i=0;musicTimer=setInterval(()=>{if(!audio)return;let f=notes[i++%notes.length];sound(f,.28,'triangle',.018);},340)}catch(e){}}
-function stopAudio(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
-function say(s){toast=s;toastN=100}
-function makeStage(){p={x:55,y:405,vx:0,vy:0,w:38,h:64,face:1,ground:false,hp:3,inv:0,atk:0};cam=0;keys={};berries=[];for(let i=0;i<30;i++){let x=135+i*78;let y=[420,420,350,420,300,420][i%6];berries.push({x,y,got:false,phase:i})}
-enemies=[];if(stage===0)enemies.push({x:2470,y:395,w:58,h:75,hp:7,max:7,kind:'vader',dead:false,cd:0});
-if(stage===1){for(let i=0;i<3;i++)enemies.push({x:2250+i*145,y:410,w:42,h:58,hp:3,max:3,kind:'trooper',dead:false,cd:0})}
-if(stage===2)enemies.push({x:2470,y:390,w:65,h:80,hp:9,max:9,kind:'palpatine',dead:false,cd:0});
-$('phase').textContent=`Fase ${stage+1} · ${worlds[stage].name}`;$('fruit').textContent='🍓 0/30';$('health').textContent='❤️❤️❤️'}
-function start(){startAudio();stage=0;makeStage();mode='play';overlay.classList.add('hidden');hud.classList.remove('hidden');requestAnimationFrame(loop)}
-$('start').onclick=start;
-function norm(k){k=k.toLowerCase();if(['arrowleft','a'].includes(k))return'left';if(['arrowright','d'].includes(k))return'right';if(['arrowup','w',' '].includes(k))return'jump';if(['j','x'].includes(k))return'attack';return k}
-window.addEventListener('keydown',e=>{let k=norm(e.key);if(['left','right','jump','attack'].includes(k)){e.preventDefault();keys[k]=true;if(k==='attack'&&p)p.atk=16}});
-window.addEventListener('keyup',e=>keys[norm(e.key)]=false);
-document.querySelectorAll('.touch').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;if(k==='attack'&&p)p.atk=16});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,e=>{e.preventDefault();keys[k]=false}))});
-function bg(){let gr=g.createLinearGradient(0,0,0,H),s=worlds[stage].sky;gr.addColorStop(0,s[0]);gr.addColorStop(.7,s[1]);gr.addColorStop(1,s[2]);g.fillStyle=gr;g.fillRect(0,0,W,H);for(let i=0;i<70;i++){let x=((i*173-cam*.15)%(W+20)+W+20)%(W+20),y=(i*79)%280;g.fillStyle='#fff9';g.fillRect(x,y,3,3)}}
-function hero(){let x=p.x-cam,y=p.y;g.save();if(p.inv&&Math.floor(p.inv/5)%2)g.globalAlpha=.4;
- // long dark hair, face, thick glasses, earrings, dark Jedi clothes
- g.fillStyle='#120d18';g.fillRect(x+4,y+3,31,27);g.fillRect(x-2,y+18,13,44);g.fillRect(x+28,y+17,15,43);
- g.fillStyle='#e8ad91';g.fillRect(x+10,y+10,23,25);
- g.fillStyle='#100d17';g.fillRect(x+8,y+7,28,7);g.fillRect(x+5,y+17,7,16);
- g.strokeStyle='#090912';g.lineWidth=3;g.strokeRect(x+10,y+17,10,9);g.strokeRect(x+23,y+17,10,9);g.beginPath();g.moveTo(x+20,y+21);g.lineTo(x+23,y+21);g.stroke();
- g.fillStyle='#111';g.fillRect(x+14,y+20,2,2);g.fillRect(x+27,y+20,2,2);g.fillStyle='#8b3d53';g.fillRect(x+20,y+29,7,2);
- g.strokeStyle='#f0d5ef';g.lineWidth=2;g.beginPath();g.arc(x+7,y+37,4,0,Math.PI*2);g.stroke();
- g.fillStyle='#30213d';g.fillRect(x+6,y+36,29,20);g.fillStyle='#171321';g.fillRect(x+8,y+54,9,10);g.fillRect(x+26,y+54,9,10);
- g.fillStyle='#b9a0c9';g.fillRect(x+4,y+38,5,17);g.fillRect(x+33,y+38,5,17);
- // violet lightsaber
- g.save();g.translate(x+(p.face>0?35:4),y+42);if(p.face<0)g.scale(-1,1);g.rotate(p.atk?-.8:-.2);g.fillStyle='#b8a2c9';g.fillRect(0,-3,10,7);g.shadowColor='#c084fc';g.shadowBlur=18;g.fillStyle='#f5e8ff';g.fillRect(9,-3,p.atk?75:49,7);g.fillStyle='#a855f7';g.fillRect(9,-1,p.atk?75:49,3);g.restore();g.restore()}
-function berry(b){let x=b.x-cam,y=b.y+Math.sin(performance.now()/220+b.phase)*3;g.save();g.translate(x,y);g.fillStyle='#ef3340';g.beginPath();g.moveTo(0,-10);g.bezierCurveTo(-20,-22,-19,8,0,17);g.bezierCurveTo(19,8,20,-22,0,-10);g.fill();g.fillStyle='#54d36a';g.fillRect(-3,-18,6,7);g.fillRect(-11,-16,8,4);g.fillRect(3,-16,8,4);g.restore()}
-function enemy(e){let x=e.x-cam,y=e.y;g.fillStyle='#0008';g.fillRect(x-3,y-13,e.w+6,5);g.fillStyle='#fb7185';g.fillRect(x-3,y-13,(e.w+6)*e.hp/e.max,5);
-if(e.kind==='vader'){g.fillStyle='#080910';g.fillRect(x+8,y+19,43,46);g.fillRect(x+12,y+2,35,29);g.fillStyle='#d8dbe6';g.fillRect(x+15,y+15,29,7);g.fillStyle='#111';g.fillRect(x+18,y+17,8,3);g.fillRect(x+34,y+17,8,3);g.fillStyle='#9ca3af';g.fillRect(x+18,y+34,24,18);g.fillStyle='#ef4444';g.fillRect(x+23,y+39,4,4);g.fillRect(x+33,y+39,4,4);g.fillStyle='#080910';g.fillRect(x+10,y+62,15,13);g.fillRect(x+36,y+62,15,13)}
-else if(e.kind==='trooper'){g.fillStyle='#e5e7eb';g.fillRect(x+5,y+8,32,42);g.fillRect(x+8,y,26,22);g.fillStyle='#111827';g.fillRect(x+10,y+10,22,6);g.fillRect(x+15,y+24,13,7);g.fillRect(x+3,y+50,12,8);g.fillRect(x+27,y+50,12,8)}
-else{g.fillStyle='#4c1d95';g.fillRect(x+7,y+19,51,51);g.fillRect(x+12,y+1,41,29);g.fillStyle='#e9d5ff';g.fillRect(x+19,y+13,7,5);g.fillRect(x+40,y+13,7,5);g.fillStyle='#7e22ce';g.fillRect(x,y+31,13,37);g.fillRect(x+52,y+31,13,37);g.fillStyle='#c4b5fd';g.fillRect(x+58,y+38,6,35)}
-g.fillStyle='#fff';g.font='bold 13px system-ui';g.textAlign='center';g.fillText(e.kind==='vader'?'DARTH VADER':e.kind==='trooper'?'STORMTROOPER':'GENERAL PALPATINE',x+e.w/2,y-20)}
-function draw(){bg();g.save();g.translate(-cam,0);plats.forEach(q=>{g.fillStyle=worlds[stage].ground;g.fillRect(q.x,q.y,q.w,q.h);g.fillStyle=worlds[stage].platform;g.fillRect(q.x,q.y,q.w,7)});berries.forEach(b=>{if(!b.got)berry(b)});enemies.forEach(e=>{if(!e.dead)enemy(e)});g.restore();hero();if(toastN>0){g.fillStyle='#160f2ddd';g.fillRect(260,86,440,48);g.fillStyle='#fff';g.font='bold 20px system-ui';g.textAlign='center';g.fillText(toast,480,117)}}
-function hurt(){if(p.inv)return;p.hp--;p.inv=85;p.vy=-6;$('health').textContent='❤️'.repeat(p.hp)+'🖤'.repeat(3-p.hp);if(p.hp<=0){mode='lost';showLost()}}
-function update(){p.inv=Math.max(0,p.inv-1);p.atk=Math.max(0,p.atk-1);p.vx=0;if(keys.left){p.vx=-4.4;p.face=-1}if(keys.right){p.vx=4.4;p.face=1}p.x=Math.max(0,Math.min(worldW-p.w,p.x+p.vx));if(keys.jump&&p.ground){p.vy=-12.5;p.ground=false}p.vy=Math.min(14,p.vy+.58);let old=p.y;p.y+=p.vy;p.ground=false;for(let q of plats){if(p.x+p.w>q.x&&p.x<q.x+q.w&&old+p.h<=q.y+7&&p.y+p.h>=q.y&&p.vy>=0){p.y=q.y-p.h;p.vy=0;p.ground=true}}
- // forgiving collectible pickup radius, centered on character
- for(let b of berries)if(!b.got&&Math.hypot((p.x+p.w/2)-b.x,(p.y+p.h/2)-b.y)<58){b.got=true;let n=berries.filter(v=>v.got).length;$('fruit').textContent=`🍓 ${n}/30`;sound(880,.13,'sine',.07);if(n===30)say('30 MORANGOS! Agora enfrente o chefe!')}
- enemies.forEach(e=>{if(e.dead)return;let collected=berries.every(b=>b.got),dx=(p.x+p.w/2)-(e.x+e.w/2);if(collected&&Math.abs(dx)<310)e.x+=Math.sign(dx)*.45;e.cd=Math.max(0,e.cd-1);
- if(p.atk>0&&collected&&Math.abs(dx)<115&&Math.abs((p.y+p.h/2)-(e.y+e.h/2))<90&&e.cd===0){e.hp--;e.cd=17;sound(190,.09,'sawtooth',.035);say('Golpe de sabre! ⚔️');if(e.hp<=0){e.dead=true;sound(520,.35,'triangle',.06);say('Chefe derrotado!')}}
- if(Math.abs(dx)<40&&Math.abs((p.y+p.h/2)-(e.y+e.h/2))<60&&p.inv===0)hurt()});
- cam+=(Math.max(0,Math.min(worldW-W,p.x-W*.38))-cam)*.13;if(toastN>0)toastN--;
- if(berries.every(b=>b.got)&&enemies.every(e=>e.dead)){if(stage<2){mode='between';between()}else{mode='ending';ending()}}
+"use strict";
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const overlay=document.getElementById('overlay'),panel=document.getElementById('panel'),statusEl=document.getElementById('status'),soundBtn=document.getElementById('sound');
+const W=480,H=270,GROUND=226,WORLD=1600;
+let state='title',level=0,berries=0,frame=0,camera=0,muted=false,audio=null,hero,boss,items=[],particles=[],toast='',toastTime=0;
+const levelNames=['Floresta dos Sussurros','Cidade das Estrelas','Trono Sombrio'];
+const bossNames=['Darth Vader','Stormtrooper','General Palpatine'];
+const colors=[['#201b45','#44306f','#8e62ad'],['#122b4a','#245b77','#6eb3bf'],['#32152d','#6a244b','#c24d78']];
+const keys={left:false,right:false,jump:false,attack:false};
+function sound(freq=440,dur=.09,type='square',vol=.035){
+ if(muted)return;
+ try{audio=audio||new(window.AudioContext||window.webkitAudioContext)(); if(audio.state==='suspended')audio.resume();
+ const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.value=vol;o.connect(g);g.connect(audio.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.stop(audio.currentTime+dur);
+ }catch(e){}
 }
-function showLost(){overlay.classList.remove('hidden');overlay.innerHTML='<section class="panel"><h2>Tente mais uma vez, Jedi! 💜</h2><p>Você consegue!</p><button class="btn" id="retry">TENTAR NOVAMENTE</button></section>';$('retry').onclick=start}
-function between(){overlay.classList.remove('hidden');overlay.innerHTML=`<section class="panel"><h2>Fase ${stage+1} concluída! 🍓</h2><p>Você coletou os 30 morangos e venceu ${worlds[stage].boss}!</p><button class="btn" id="next">PRÓXIMA FASE</button></section>`;$('next').onclick=()=>{stage++;makeStage();mode='play';overlay.classList.add('hidden');requestAnimationFrame(loop)}}
-function ending(){stopAudio();hud.classList.add('hidden');overlay.classList.remove('hidden');overlay.innerHTML='<section class="panel"><div style="font-size:62px">💚</div><h2>Grogu trouxe uma surpresa!</h2><p>Você venceu os três chefes e coletou os 90 morangos!</p><p style="font-size:45px">💚💌</p><p>Grogu está segurando sua cartinha...</p><button class="btn" id="letterBtn">ABRIR A CARTINHA 💌</button></section>';$('letterBtn').onclick=()=>{overlay.innerHTML='<section class="panel"><div style="font-size:48px">💚💌</div><h2>Uma cartinha para você</h2><div class="letter" id="letter"></div><p><b>Feliz 30 anos, minha princesa! 💜</b></p><button class="btn" id="again">JOGAR NOVAMENTE</button></section>';$('letter').textContent=letter;$('again').onclick=start}}
-function loop(){if(mode!=='play')return;update();draw();if(mode==='play')requestAnimationFrame(loop)}
-function title(){stage=0;cam=0;p={x:150,y:405,w:38,h:64,face:1,atk:0,inv:0};berries=[];enemies=[];draw();g.fillStyle='#fff';g.textAlign='center';g.font='bold 32px system-ui';g.fillText('AVENTURA DOS 30 ANOS',480,120);g.font='18px system-ui';g.fillText('90 morangos · 3 fases · 1 surpresa',480,155)}
-title();
+function musicTick(){if(muted||state!=='play'||frame%42!==0)return;let notes=[523,659,784,659,587,698,880,698];sound(notes[Math.floor(frame/42)%notes.length],.18,'triangle',.012)}
+function startAudio(){if(!muted){sound(660,.08,'triangle');}}
+function makeHero(){return{x:35,y:GROUND-28,vx:0,vy:0,w:18,h:28,face:1,on:false,attack:0,inv:0}}
+function makeLevel(){
+ camera=0;hero=makeHero();berries=0;items=[];particles=[];boss=null;
+ // exactly 30 berries, placed in reachable groups along the path
+ for(let i=0;i<30;i++){
+  const x=95+i*49;
+  const y=GROUND-25-((i%3)*19);
+  items.push({x,y,got:false,bob:i*.7});
+ }
+}
+function startGame(){startAudio();level=0;frame=0;makeLevel();state='play';overlay.style.display='none';status();toastMsg('Encontre os 30 morangos!');}
+function status(){statusEl.textContent=`FASE ${level+1} · ${berries}/30 🍓`;}
+function toastMsg(s){toast=s;toastTime=100}
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
+function text(s,x,y,size=10,c='#fff'){ctx.font=`bold ${size}px monospace`;ctx.fillStyle=c;ctx.fillText(s,x,y)}
+function drawBackground(){
+ const pal=colors[level];let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,pal[0]);g.addColorStop(1,pal[1]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ // stars / glowing pixels
+ for(let i=0;i<65;i++){let x=((i*83-camera*.12)%(W+20)+W+20)%(W+20),y=(i*47)%155;rect(x,y,2,2,i%4===0?'#ffd5f2':'#ffffff55')}
+ // distant hills
+ for(let i=0;i<8;i++){let x=((i*100-camera*.25)%(W+120))-40;rect(x,155,65,80,pal[2]);rect(x+10,143,44,12,pal[2]);}
+ // platforms and ground
+ rect(0,GROUND,W,H-GROUND,'#30244a');rect(0,GROUND,W,5,'#b98ad0');
+ for(let x=0;x<W;x+=24){rect(x,GROUND+8,12,3,'#49325f');rect(x+10,GROUND+21,7,3,'#49325f')}
+ // foreground decoration
+ for(let i=0;i<12;i++){let x=((i*71-camera*.7)%(W+30)+W+30)%(W+30);rect(x,GROUND-8,3,8,'#4c8a62');rect(x-3,GROUND-12,9,5,'#69ad76')}
+}
+function drawBerry(x,y){rect(x-4,y-3,8,8,'#ef477f');rect(x-3,y-5,3,3,'#ff8ab2');rect(x+1,y-5,3,3,'#ff8ab2');rect(x-2,y-7,3,2,'#75d47a');rect(x+1,y-8,3,2,'#75d47a');rect(x-1,y+1,2,2,'#a92054')}
+function drawHero(){
+ const x=Math.round(hero.x-camera),y=Math.round(hero.y);
+ // hair behind head
+ rect(x+3,y+2,13,14,'#17111e');rect(x+1,y+8,4,13,'#17111e');rect(x+14,y+9,4,12,'#17111e');
+ // denim jacket body
+ rect(x+4,y+14,11,11,'#38658a');rect(x+2,y+17,4,8,'#274d70');rect(x+14,y+17,4,8,'#274d70');
+ // face
+ rect(x+5,y+5,10,10,'#e9b69d');rect(x+4,y+3,12,4,'#17111e');
+ // glasses
+ rect(x+5,y+8,4,3,'#161322');rect(x+11,y+8,4,3,'#161322');rect(x+9,y+9,2,1,'#161322');
+ // legs
+ rect(x+5,y+25,4,3,'#24203a');rect(x+12,y+25,4,3,'#24203a');
+ // purple lightsaber
+ if(hero.attack>0){let sx=x+(hero.face>0?17:-27);rect(sx,y+12,27,3,'#f2a6ff');rect(sx+2,y+11,23,1,'#fff');rect(x+(hero.face>0?15:-2),y+11,4,5,'#d5d1e5');}
+}
+function drawBoss(){
+ if(!boss)return;let x=Math.round(boss.x-camera),y=GROUND-43;
+ if(boss.type===0){ // Darth Vader silhouette
+  rect(x+7,y,18,7,'#080910');rect(x+5,y+5,22,18,'#10111b');rect(x+8,y+2,16,4,'#272b3d');rect(x+9,y+10,4,3,'#ff334f');rect(x+18,y+10,4,3,'#ff334f');rect(x+11,y+17,10,7,'#080910');rect(x+3,y+23,26,18,'#11121b');rect(x+7,y+28,18,3,'#596174');
+ }else if(boss.type===1){ // Stormtrooper
+  rect(x+6,y,20,7,'#e9edf2');rect(x+4,y+5,24,17,'#dfe5ec');rect(x+7,y+9,6,4,'#151b2b');rect(x+19,y+9,6,4,'#151b2b');rect(x+12,y+16,9,3,'#252d3e');rect(x+5,y+22,22,19,'#f0f2f5');rect(x+8,y+29,16,3,'#667184');
+ }else{ // Palpatine
+  rect(x+8,y,18,9,'#1b1720');rect(x+5,y+6,24,17,'#c6b9a8');rect(x+10,y+11,4,3,'#4d172c');rect(x+20,y+11,4,3,'#4d172c');rect(x+2,y+22,30,20,'#2b1b35');rect(x+8,y+25,18,12,'#49314e');}
+ // boss health bar
+ rect(x-2,y-9,38,4,'#281327');rect(x-1,y-8,Math.max(0,36*boss.hp/boss.max),2,'#f16b9d');
+}
+function drawGrogu(x,y){ // tiny green alien
+ rect(x+5,y+6,12,13,'#a7d88d');rect(x+1,y+5,7,5,'#b9e7a2');rect(x+14,y+5,7,5,'#b9e7a2');rect(x+8,y+10,2,2,'#202030');rect(x+14,y+10,2,2,'#202030');rect(x+8,y+19,9,5,'#8b684e');rect(x+7,y+24,3,3,'#5a3c34');rect(x+15,y+24,3,3,'#5a3c34')}
+function update(){
+ frame++;if(state!=='play')return;
+ hero.vx=(keys.left?-2.1:0)+(keys.right?2.1:0);if(hero.vx)hero.face=hero.vx>0?1:-1;
+ hero.x=Math.max(0,Math.min(WORLD-25,hero.x+hero.vx));
+ if(keys.jump&&hero.on){hero.vy=-6.3;hero.on=false;sound(350,.07)}
+ hero.vy+=.28;hero.y+=hero.vy;if(hero.y+hero.h>=GROUND){hero.y=GROUND-hero.h;hero.vy=0;hero.on=true}
+ if(keys.attack&&hero.attack<=0){hero.attack=13;sound(190,.12,'sawtooth',.025)}
+ if(hero.attack>0)hero.attack--;
+ if(hero.inv>0)hero.inv--;
+ camera=Math.max(0,Math.min(WORLD-W,hero.x-140));
+ for(const b of items){if(!b.got){let by=b.y+Math.sin(frame*.08+b.bob)*2;if(Math.abs(hero.x+9-b.x)<14&&Math.abs(hero.y+12-by)<58){b.got=true;berries++;status();sound(760,.08,'sine',.035);for(let i=0;i<5;i++)particles.push({x:b.x,y:by,vx:(Math.random()-.5)*2,vy:-Math.random()*2-1,t:20});}}}
+ if(berries===30&&!boss){boss={x:Math.max(hero.x+105, camera+350),type:level,hp:level===2?5:4,max:level===2?5:4};toastMsg(`${bossNames[level]} apareceu! Derrote-o com o sabre!`);sound(110,.3,'sawtooth')}
+ if(boss){
+  if(boss.x-hero.x>34)boss.x-=.65;
+  if(hero.attack>8&&Math.abs((hero.x+9)-boss.x)<45&&hero.inv===0){boss.hp--;hero.inv=22;sound(1000,.12,'square');for(let i=0;i<9;i++)particles.push({x:boss.x+10,y:GROUND-30,vx:(Math.random()-.5)*3,vy:-Math.random()*3,t:24});}
+  if(Math.abs(hero.x-boss.x)<23&&hero.inv===0){hero.inv=35;hero.x=Math.max(0,hero.x-22);sound(90,.15)}
+  if(boss.hp<=0){boss=null;if(level<2){state='between';showBetween();}else{state='ending';showEnding();}}
+ }
+ for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.08;p.t--}particles=particles.filter(p=>p.t>0);
+ if(toastTime>0)toastTime--;musicTick();
+}
+function draw(){
+ drawBackground();
+ // floating platforms
+ for(let i=0;i<8;i++){let wx=80+i*150, sx=wx-camera;if(sx>-60&&sx<W+20){rect(sx,177-(i%2)*18,45,5,'#8b6bb2');rect(sx+4,182-(i%2)*18,37,3,'#49355f')}}
+ for(const b of items)if(!b.got){let sx=b.x-camera;if(sx>-10&&sx<W+10)drawBerry(sx,b.y+Math.sin(frame*.08+b.bob)*2)}
+ drawBoss();if(hero&&!(hero.inv>0&&frame%5<2))drawHero();
+ for(const p of particles)rect(p.x-camera,p.y,3,3,'#ffd1ec');
+ if(state==='play'){text(levelNames[level].toUpperCase(),10,17,9,'#ffe0f4');text(`${berries}/30 MORANGOS`,365,17,9,'#ffe0f4')}
+ if(toastTime>0){ctx.fillStyle='#160d26cc';ctx.fillRect(90,32,300,24);text(toast,100,48,9,'#fff1f8')}
+ if(state==='between'||state==='ending'){/* overlay handles */}
+}
+function loop(){update();draw();requestAnimationFrame(loop)}
+function showBetween(){
+ overlay.style.display='flex';
+ panel.innerHTML=`<h1>FASE ${level+1} CONCLUÍDA!</h1><p class="big">Você conseguiu os 30 morangos! 🍓</p><p>${level===0?'O caminho está livre. Prepare-se para a Cidade das Estrelas!':'O último desafio espera por você no Trono Sombrio!'}</p><button class="start" id="next">CONTINUAR</button>`;
+ document.getElementById('next').addEventListener('click',()=>{level++;makeLevel();state='play';overlay.style.display='none';status();toastMsg('Mais 30 morangos para encontrar!');sound(660,.1,'triangle')},{once:true});
+}
+const letter=`Alguém está ficando velhinha! Mais um ano que passamos juntas, meu amor. O aniversário é seu, mas quem ganha o presente sou eu, porque você é o meu presente. Te ter na minha vida e poder te chamar de namorada é o maior e mais valoroso presente que eu poderia ter na vida.
+
+Espero que você sempre, sempre, sempre se sinta amada, por mim e por todos ao seu redor. Você é uma mulher linda, incrível, forte, batalhadora e admirável. Você é uma mulher que me enche de orgulho e eu espero poder te dar tudo o que você sonha e merece.
+
+Espero que esse presente que eu fiz para você te deixe feliz e que você lembre o quanto eu amo você. Você é a mulher da minha vida e eu nunca vou cansar de dizer isso. Sou grata pela sua existência, sou grata por você ser minha namorada, sou grata por você ser você.
+
+Feliz aniversário, minha princesa! Eu amo você maior que o infinito. 🤍✨`;
+function showEnding(){
+ overlay.style.display='flex';
+ panel.innerHTML=`<h1>VOCÊ CONSEGUIU! ✨</h1><p class="big">Os 90 morangos foram reunidos e a galáxia está em paz!</p><div style="font-size:42px;line-height:1.2">🌟 🪴 👽 💜</div><p>Grogu veio trazer uma lembrança especial...</p><div id="letter">${letter}</div><p class="big">Feliz 30 anos, minha princesa! 💜</p><button class="start" id="again">JOGAR NOVAMENTE</button>`;
+ document.getElementById('again').addEventListener('click',startGame,{once:true});
+}
+function keySet(k,v){if(k in keys)keys[k]=v}
+window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup',' ','a','d','j','x'].includes(k))e.preventDefault();if(k==='arrowleft'||k==='a')keySet('left',true);if(k==='arrowright'||k==='d')keySet('right',true);if(k==='arrowup'||k===' ')keySet('jump',true);if(k==='j'||k==='x')keySet('attack',true)});
+window.addEventListener('keyup',e=>{let k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')keySet('left',false);if(k==='arrowright'||k==='d')keySet('right',false);if(k==='arrowup'||k===' ')keySet('jump',false);if(k==='j'||k==='x')keySet('attack',false)});
+document.querySelectorAll('.ctrl').forEach(btn=>{
+ const k=btn.dataset.key;
+ const down=e=>{e.preventDefault();keySet(k,true);try{btn.setPointerCapture(e.pointerId)}catch(_){}};
+ const up=e=>{e.preventDefault();keySet(k,false)};
+ btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('lostpointercapture',up);
+});
+document.getElementById('start').addEventListener('click',startGame);
+soundBtn.addEventListener('click',()=>{muted=!muted;soundBtn.textContent=muted?'♫ SOM: DESLIGADO':'♫ SOM: LIGADO';if(!muted)sound(660,.1,'triangle')});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)Object.keys(keys).forEach(k=>keys[k]=false)});
+makeLevel();loop();
 })();
-</script></body></html>
+</script>
+</body>
+</html>
